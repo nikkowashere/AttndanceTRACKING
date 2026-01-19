@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Attendance Tracker</title>
+  <style>
+    /* === ORIGINAL STYLES (kept exactly) === */
+    body {
+      font-family: "Segoe UI", Roboto, system-ui, -apple-system, "Helvetica Neue", Arial;
+      background: linear-gradient(135deg, #2c3e50 0%, #2980b9 100%);
+      padding: 0;
+      margin: 0;
+      min-height: 100vh;
+      color: #333;
+    }
+    .main-container {
+      background: white;
+      padding: 40px 20px 30px 20px;
+      border-radius: 16px;
+      max-width: 900px;
+      margin: auto;
+      box-shadow: 0 0 16px rgba(0,0,0,0.07);
+      text-align: center;
+    }
+    .navbar {
+      max-width: 1100px;
+      margin: 18px auto;
+      padding: 10px 18px;
+      display: block;
+      position: relative;
+      background: linear-gradient(90deg, rgba(44,62,80,0.92), rgba(52,152,219,0.85));
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(8,16,30,0.35);
+      border: 1px solid rgba(255,255,255,0.02);
+      z-index: 30;
+    }
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      color: #fff;
+      font-size: 1.15rem;
+      text-decoration: none;
+      float: left;
+    }
+    .nav-logo .logo-img {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      object-fit: cover;
+      display: inline-block;
+    }
+    .nav-links {
+      position: absolute;
+      right: 18px;
+      top: 10px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+    .nav-links a {
+      color: rgba(255,255,255,0.92);
+      text-decoration: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+      transition: all 0.18s;
+      font-weight: 600;
+      display: inline-block;
+    }
+    .nav-links a:hover {
+      background: rgba(255,255,255,0.04);
+      color: #fff;
+      transform: translateY(-2px);
+    }
+    .main-title {
+      font-size: 2.3em;
+      font-weight: 600;
+      margin-bottom: 10px;
+      letter-spacing: -1px;
+    }
+    .main-subtitle {
+      color: #555;
+      font-size: 1.1em;
+      margin-bottom: 30px;
+    }
+    .attendance-section {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      padding: 30px 16px 20px 16px;
+      max-width: 600px;
+      margin: 40px auto 0 auto;
+    }
+    .login, .dashboard {
+      background: transparent;
+      padding: 0;
+      border-radius: 0;
+      max-width: none;
+      margin: 0;
+      box-shadow: none;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .student-list {
+      margin-top: 20px;
+    }
+    .student-list label {
+      display: block;
+      margin: 5px 0;
+    }
+    .date-header {
+      font-weight: bold;
+      margin-top: 20px;
+    }
+    button {
+      margin-top: 10px;
+      padding: 8px 18px;
+      border-radius: 6px;
+      border: none;
+      background: #2c3e50;
+      color: #fff;
+      font-size: 1em;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover {
+      background: #34495e;
+    }
+    .hidden {
+      display: none !important;
+    }
+    .header-hero {
+      position: relative;
+      width: 100%;
+      min-height: 240px;
+      background: url('header-bg.jpg') center/cover no-repeat, linear-gradient(135deg, #2c3e50, #3498db);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 0;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    .header-hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(18,29,46,0.36), rgba(18,29,46,0.46));
+      z-index: 1;
+    }
+    .header-content {
+      position: relative;
+      z-index: 2;
+      color: #fff;
+      text-align: center;
+      padding: 50px 10px;
+      width: 100%;
+      max-width: 900px;
+    }
+    .header-content .main-title {
+      font-size: 2.5em;
+      font-weight: 700;
+      margin-bottom: 10px;
+      letter-spacing: -1px;
+      text-shadow: 0 2px 12px rgba(0,0,0,0.18);
+    }
+    .header-content .main-subtitle {
+      color: #e0e6ed;
+      font-size: 1.2em;
+      margin-bottom: 0;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    .record-date-header {
+      font-weight: bold;
+      margin-top: 20px;
+      margin-bottom: 16px;
+      padding: 12px 16px;
+      background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+      color: #fff;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      box-shadow: 0 2px 8px rgba(52, 152, 219, 0.2);
+    }
+    .attendance-form-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0;
+      background: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(44, 62, 80, 0.1);
+    }
+    .attendance-form-table th, .attendance-form-table td {
+      border: 1px solid #e0e7ff;
+      padding: 12px 10px;
+      text-align: center;
+      color: #2c3e50;
+    }
+    .attendance-form-table th {
+      background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    .attendance-form-table tr:nth-child(even) {
+      background: #f8f9fa;
+    }
+    .attendance-form-table tr:hover {
+      background: #f0f7ff;
+    }
+    .attendance-form-table td input[type="radio"] {
+      cursor: pointer;
+      width: 18px;
+      height: 18px;
+    }
+    .attendance-container {
+      padding: 20px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8f9fa 100%);
+      border-radius: 12px;
+      margin-top: 16px;
+      box-shadow: 0 4px 16px rgba(44, 62, 80, 0.08);
+      border: 1px solid #e8eef8;
+    }
+    .month-records-container {
+      padding: 24px 20px;
+      background: linear-gradient(180deg, #fff 0%, #f8f9fa 100%);
+      border-radius: 12px;
+      margin-top: 24px;
+      box-shadow: 0 2px 12px rgba(44,62,80,0.08);
+      border: 1.5px solid #e8eef8;
+    }
+    .month-records-container h3 {
+      margin-top: 0;
+      margin-bottom: 16px;
+      color: #1a237e;
+      font-size: 1.15rem;
+      border-bottom: 2px solid #3498db;
+      padding-bottom: 12px;
+    }
+    .month-records-container table {
+      width: 100%;
+    }
+    .excused-label {
+      color: #3498db;
+      font-weight: 500;
+    }
+    .present-label {
+      color: #27ae60;
+      font-weight: 500;
+    }
+    .absent-label {
+      color: #e74c3c;
+      font-weight: 500;
+    }
+    .disabled-row {
+      opacity: 0.7;
+      pointer-events: none;
+    }
+    .record-date-header {
+      font-weight: bold;
+      margin-top: 18px;
+      margin-bottom: 8px;
+    }
+    .date-capsule {
+      background: #f7fafd;
+      border: 1.5px solid #3498db;
+      color: #3498db;
+      border-radius: 18px;
+      padding: 7px 18px;
+      font-size: 1em;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.18s, color 0.18s, border 0.18s;
+      outline: none;
+    }
+    .date-capsule:hover, .date-capsule:focus {
+      background: #3498db;
+      color: #fff;
+      border-color: #217dbb;
+    }
+    .login-card {
+      background: #f7fafd;
+      border-radius: 14px;
+      box-shadow: 0 2px 12px rgba(44,62,80,0.09);
+      max-width: 340px;
+      margin: 0 auto 0 auto;
+      padding: 32px 28px 24px 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      border: 1.5px solid #e3e8ee;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.4s, transform 0.4s;
+    }
+    .login-card.animated {
+      opacity: 1;
+      transform: translateY(0);
+      animation: fadeInUp 0.7s cubic-bezier(.23,1.01,.32,1) both;
+    }
+    .login-card h2 {
+      font-size: 1.5em;
+      font-weight: 700;
+      margin-bottom: 18px;
+      color: #2c3e50;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .login-card .login-icon {
+      font-size: 1.3em;
+      color: #3498db;
+    }
+    .login-card label {
+      width: 100%;
+      text-align: left;
+      margin-bottom: 12px;
+      font-size: 1em;
+      color: #34495e;
+      font-weight: 500;
+    }
+    .login-card select,
+    .login-card input[type="text"],
+    .login-card input[type="password"] {
+      width: 100%;
+      padding: 8px 10px;
+      margin-top: 4px;
+      border-radius: 6px;
+      border: 1.5px solid #e3e8ee;
+      font-size: 1em;
+      background: #fff;
+      transition: border 0.18s;
+      box-sizing: border-box;
+      margin-bottom: 2px;
+    }
+    .login-card select:focus,
+    .login-card input:focus {
+      border-color: #3498db;
+      outline: none;
+    }
+    .login-card button {
+      width: 100%;
+      margin-top: 18px;
+      padding: 10px 0;
+      border-radius: 6px;
+      border: none;
+      background: linear-gradient(90deg,#3498db 0%,#217dbb 100%);
+      color: #fff;
+      font-size: 1.08em;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(44,62,80,0.07);
+      transition: background 0.2s;
+    }
+    .login-card button:hover {
+      background: linear-gradient(90deg,#217dbb 0%,#3498db 100%);
+    }
+    .dashboard-card {
+      background: #f7fafd;
+      border-radius: 14px;
+      box-shadow: 0 2px 12px rgba(44,62,80,0.09);
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 40px 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      border: 1.5px solid #e3e8ee;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.4s, transform 0.4s;
+    }
+    .dashboard-card.animated {
+      opacity: 1;
+      transform: translateY(0);
+      animation: fadeInUp 0.7s cubic-bezier(.23,1.01,.32,1) both;
+    }
+    .dashboard.hidden {
+      display: none !important;
+    }
+    .class-info-box {
+      margin-top: 16px;
+      padding: 16px 18px;
+      background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
+      border-left: 4px solid #3498db;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(52, 152, 219, 0.12);
+    }
+    .class-info-box strong {
+      color: #1a237e;
+      font-weight: 700;
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.95rem;
+    }
+    .class-info-box span {
+      color: #0d47a1;
+      font-weight: 600;
+    }
+    .class-info-row {
+      margin-bottom: 10px;
+      display: flex;
+      gap: 10px;
+    }
+    .class-info-row:last-child {
+      margin-bottom: 0;
+    }
+    .dashboard-card h2 {
+      font-size: 1.45em;
+      font-weight: 700;
+      margin-bottom: 18px;
+      color: #2c3e50;
+      text-align: left;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dashboard-section {
+      background: linear-gradient(180deg, #fff 0%, #f8f9fa 100%);
+      border-radius: 12px;
+      box-shadow: 0 2px 12px rgba(44,62,80,0.08);
+      padding: 24px 20px;
+      margin-bottom: 28px;
+      border: 1.5px solid #e8eef8;
+      text-align: left;
+      opacity: 0;
+      transform: scale(0.97);
+      transition: opacity 0.3s, transform 0.3s;
+    }
+    .dashboard-section.animated {
+      opacity: 1;
+      transform: scale(1);
+      animation: scaleIn 0.5s cubic-bezier(.23,1.01,.32,1) both;
+    }
+    .dashboard-section label {
+      font-weight: 500;
+      color: #34495e;
+      margin-bottom: 8px;
+      display: block;
+    }
+    .dashboard-section input[type="date"],
+    .dashboard-section input[type="month"] {
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: 1.5px solid #e3e8ee;
+      font-size: 1em;
+      margin-left: 8px;
+      margin-bottom: 8px;
+      background: #f7fafd;
+      transition: border 0.18s;
+    }
+    .dashboard-section input:focus {
+      border-color: #3498db;
+      outline: none;
+    }
+    .dashboard-section button {
+      margin-top: 0;
+      margin-left: 0;
+      margin-bottom: 10px;
+      padding: 8px 18px;
+      border-radius: 6px;
+      border: none;
+      background: linear-gradient(90deg,#3498db 0%,#217dbb 100%);
+      color: #fff;
+      font-size: 1em;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(44,62,80,0.07);
+      transition: background 0.2s;
+      display: inline-block;
+    }
+    .dashboard-section button:hover {
+      background: linear-gradient(90deg,#217dbb 0%,#3498db 100%);
+    }
+    .dashboard-card .logout-btn {
+      width: 100%;
+      margin-top: 18px;
+      padding: 10px 0;
+      border-radius: 6px;
+      border: none;
+      background: #e74c3c;
+      color: #fff;
+      font-size: 1.08em;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(44,62,80,0.07);
+      transition: background 0.2s;
+    }
+    .dashboard-card .logout-btn:hover {
+      background: #c0392b;
+    }
+    .dashboard-card #notification {
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      background: #fbeee6;
+      color: #e67e22;
+      border-radius: 8px;
+      font-size: 1em;
+      border: 1.5px solid #f9d7b5;
+      display: none;
+    }
+    /* Add modal and class record styles */
+    .modal-bg {
+      position: fixed;
+      top:0; left:0; right:0; bottom:0;
+      background: rgba(44,62,80,0.18);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.3s;
+    }
+    .modal {
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 4px 32px rgba(44,62,80,0.18);
+      padding: 32px 28px 24px 28px;
+      min-width: 320px;
+      max-width: 98vw;
+      width: 340px;
+      position: relative;
+      z-index: 1001;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      border: 1.5px solid #e3e8ee;
+      animation: fadeInUp 0.5s;
+    }
+    .modal h3 {
+      margin-top: 0;
+      margin-bottom: 18px;
+      font-size: 1.2em;
+      font-weight: 700;
+      color: #2c3e50;
+      text-align: left;
+    }
+    .modal label {
+      font-weight: 500;
+      color: #34495e;
+      margin-bottom: 8px;
+      display: block;
+      text-align: left;
+    }
+    .modal input[type="text"] {
+      width: 100%;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+      border-radius: 6px;
+      border: 1.5px solid #e3e8ee;
+      font-size: 1em;
+      background: #f7fafd;
+      transition: border 0.18s;
+    }
+    .modal input:focus {
+      border-color: #3498db;
+      outline: none;
+    }
+    .student-list-edit {
+      margin-bottom: 12px;
+      padding: 0;
+      list-style: none;
+    }
+    .student-list-edit li {
+      display: flex;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+    .student-list-edit input[type="text"] {
+      flex: 1;
+      margin-bottom: 0;
+    }
+    .student-list-edit button {
+      background: #e74c3c;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.95em;
+      cursor: pointer;
+      margin-left: 4px;
+    }
+    .student-list-edit button:hover {
+      background: #c0392b;
+    }
+    .modal .add-btn {
+      background: #3498db;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 14px;
+      font-size: 1em;
+      font-weight: 500;
+      cursor: pointer;
+      margin-bottom: 12px;
+      margin-top: 2px;
+    }
+    .modal .add-btn:hover {
+      background: #217dbb;
+    }
+    .modal .save-btn {
+      background: linear-gradient(90deg,#3498db 0%,#217dbb 100%);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 0;
+      font-size: 1.08em;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
+      box-shadow: 0 2px 8px rgba(44,62,80,0.07);
+      transition: background 0.2s;
+    }
+    .modal .save-btn:hover {
+      background: linear-gradient(90deg,#217dbb 0%,#3498db 100%);
+    }
+    .modal .close-btn {
+      position: absolute !important;
+      top: 12px !important;
+      right: 12px !important;
+      transform: none !important;
+      padding: 6px 10px;
+      font-size: 1.2rem;
+      line-height: 1;
+      background: transparent;
+      border: none;
+      color: #888;
+      cursor: pointer;
+      border-radius: 8px;
+    }
+    .modal .close-btn:hover { color: #e74c3c; background: rgba(0,0,0,0.03); }
+    .record-key-display {
+      background: #f7fafd;
+      border: 1.5px solid #3498db;
+      color: #3498db;
+      border-radius: 8px;
+      padding: 7px 18px;
+      font-size: 1em;
+      font-weight: 500;
+      margin: 12px 0 0 0;
+      text-align: center;
+      word-break: break-all;
+    }
+    .modal-bg.hidden { display: none; }
+    @media (max-width: 700px) {
+      .main-container, .navbar {
+        max-width: 98vw;
+        padding: 10px 2vw;
+      }
+      .attendance-section {
+        max-width: 98vw;
+      }
+      .header-content .main-title {
+        font-size: 1.5em;
+      }
+      .header-content .main-subtitle {
+        font-size: 1em;
+      }
+    }
+    /* Responsive for login card */
+    @media (max-width: 500px) {
+      .login-card {
+        max-width: 98vw;
+        padding: 18px 8vw 18px 8vw;
+      }
+    }
+    /* Responsive for dashboard card */
+    @media (max-width: 800px) {
+      .dashboard-card {
+        max-width: 98vw;
+        padding: 18px 2vw 18px 2vw;
+      }
+    }
+    /* Animations */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px);}
+      to { opacity: 1; transform: translateY(0);}
+    }
+    @keyframes fadeIn {
+      from { opacity: 0;}
+      to { opacity: 1;}
+    }
+    @keyframes scaleIn {
+      from { opacity: 0; transform: scale(0.95);}
+      to { opacity: 1; transform: scale(1);}
+    }
+    .fade-in-up {
+      animation: fadeInUp 0.7s cubic-bezier(.23,1.01,.32,1) both;
+    }
+    .fade-in {
+      animation: fadeIn 0.5s cubic-bezier(.23,1.01,.32,1) both;
+    }
+    .scale-in {
+      animation: scaleIn 0.5s cubic-bezier(.23,1.01,.32,1) both;
+    }
+    .attendance-form-table {
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+    .attendance-form-table.animated {
+      opacity: 1;
+      animation: fadeIn 0.5s cubic-bezier(.23,1.01,.32,1) both;
+    }
+    /* Add these CSS rules into the existing <style> area (non-destructive) */
+    .field{
+      position:relative;
+      margin-top:8px;
+      width:100%;
+    }
+    .field input, .field select{
+      width:100%;
+      padding:14px 44px 14px 12px;
+      border-radius:10px;
+      border:1px solid #e6eef6;
+      background:#fff;
+      color:#223;
+      font-size:1rem;
+      box-sizing:border-box;
+      transition: box-shadow .14s ease, border-color .14s ease, transform .12s;
+    }
+    .field select{ padding-right:12px; appearance:none; -webkit-appearance:none; background-image:linear-gradient(45deg,transparent 50%, #889 50%), linear-gradient(135deg,#889 50%, transparent 50%); background-position:calc(100% - 18px) calc(1em + 2px), calc(100% - 13px) calc(1em + 2px); background-size:6px 6px,6px 6px; background-repeat:no-repeat; }
+    .field label{
+      position:absolute;
+      left:12px;
+      top:14px;
+      font-size:0.95rem;
+      color:#7b8ca6;
+      pointer-events:none;
+      padding:0 6px;
+      transform-origin:left top;
+      transition: transform .14s ease, top .14s ease, color .14s ease, font-size .14s ease;
+      background:transparent;
+    }
+    .field input:focus, .field select:focus { box-shadow: 0 8px 20px rgba(41,134,211,0.06); border-color: rgba(41,134,211,0.14); outline:none; }
+    .field input:focus + label,
+    .field input.not-empty + label,
+    .field select:focus + label,
+    .field select:not([value=""]) + label {
+      transform: translateY(-10px) scale(.88);
+      top:6px;
+      color:var(--accent, #3498db);
+      font-size:0.82rem;
+    }
+    /* removed .show-pass rules here */
+    /* ...existing CSS below ... */
+
+    /* VISUAL OVERRIDE: make index match Home / About look (only visual, no JS changes) */
+    :root{
+      --bg1: #2c3e50;
+      --bg2: #2980b9;
+      --accent: #3498db;
+      --ui-font: "Inter", "Segoe UI", Roboto, system-ui, -apple-system, "Helvetica Neue", Arial;
+      --card-border: rgba(16,24,40,0.06);
+    }
+
+    /* page base */
+    html,body{
+      height:100%;
+      margin:0;
+      font-family:var(--ui-font);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      background: linear-gradient(135deg,var(--bg1),var(--bg2));
+      color: #eef6ff;
+      transition: opacity .36s ease, transform .36s ease;
+    }
+
+    /* central layout container */
+    .navbar {
+      max-width: 1100px;
+      margin: 18px auto;
+      padding: 10px 18px;
+      display:flex;
+      align-items:center;
+      gap:18px;
+      background: linear-gradient(90deg, rgba(44,62,80,0.92), rgba(52,152,219,0.85));
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(8,16,30,0.35);
+      border: 1px solid rgba(255,255,255,0.02);
+      position: sticky;
+      top: 14px;
+      z-index: 30;
+    }
+    .nav-logo { display:flex;align-items:center;gap:10px;font-weight:700;color:#fff;font-size:1.15rem;text-decoration:none }
+    .nav-logo .logo-img { width:36px;height:36px;border-radius:8px;object-fit:cover;display:inline-block;margin-right:4px }
+    .nav-logo .logo-icon { display:none }
+    .navbar-links { margin-left:auto; display:flex; gap:14px; align-items:center; }
+    .navbar a { color: rgba(255,255,255,0.92); text-decoration:none; padding:8px 12px; border-radius:8px; transition:all .18s; font-weight:600; }
+    .navbar a.active, .navbar a:hover { background:rgba(255,255,255,0.04); color:#fff; transform: translateY(-2px); }
+
+    /* Hero */
+  </style>
+  <style>
+    :root{ --ui-font: "Inter","Segoe UI",Roboto,system-ui,-apple-system,"Helvetica Neue",Arial; --accent:#3498db; }
+    html,body{ -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; }
+    /* page enter/exit */
+    body{ transition: opacity .36s ease, transform .36s ease; }
+    body.page-enter{ animation: pageIn .44s cubic-bezier(.2,.9,.3,1) both; }
+    body.page-exit{ animation: pageOut .32s ease both; }
+    @keyframes pageIn{ from{ opacity:0; transform:translateY(8px) scale(.998);} to{ opacity:1; transform:none; } }
+    @keyframes pageOut{ from{ opacity:1 } to{ opacity:0; transform:translateY(-8px) scale(.998); } }
+
+    /* inputs interactions (non-invasive) */
+    .login-card input, .login-card select {
+      transition: box-shadow .16s ease, transform .12s ease, border-color .12s;
+    }
+    .login-card input:focus, .login-card select:focus {
+      box-shadow: 0 10px 30px rgba(52,152,219,0.08);
+      border-color: rgba(52,152,219,0.14);
+    }
+
+    /* ripple helper */
+    .ripple{ position:absolute; border-radius:50%; background: rgba(255,255,255,0.28); transform: scale(0); opacity:0.9; pointer-events:none; z-index:1; transition: transform .5s ease, opacity .5s ease; }
+
+    /* preserve original look; small hover micro-lift */
+    .login-card:hover{ transform: translateY(-4px); box-shadow:0 12px 36px rgba(16,24,40,0.06); }
+
+    /* focus outlines accessible */
+    a:focus, button:focus, input:focus, select:focus { outline: 3px solid rgba(52,152,219,0.12); outline-offset:4px; border-radius:6px; }
+  </style>
+</head>
+<body>
+<header class="navbar" role="banner">
+  <a href="home.html" class="nav-logo" aria-label="Home">
+    <img src="logo.jpg" alt="Attendance Tracker Logo" class="logo-img">
+    <div class="logo-icon">AT</div>
+    <span class="brand-text">Attendance</span>
+  </a>
+  <nav class="navbar-links" role="navigation" aria-label="Primary">
+    <a href="home.html" class="nav-item">Home</a>
+    <a href="index.html" class="nav-item active">Login</a>
+    <a href="about.html" class="nav-item">About Us</a>
+  </nav>
+</header>
+    <div class="header-hero">
+      <div class="header-content">
+        <div class="main-title">Attendance Tracker</div>
+        <div class="main-subtitle">
+          Welcome! Please log in to mark or view attendance records.
+        </div>
+      </div>
+    </div>
+    <div class="main-container">
+      <div class="attendance-section">
+        <!-- Firebase Authentication Form -->
+        <div id="login" class="login">
+          <div class="login-card" aria-labelledby="loginHeading" role="region">
+            <h2 id="loginHeading"><span class="login-icon">🔐</span> <span id="authTitle">Login</span></h2>
+
+            <!-- EMAIL INPUT -->
+            <div class="field">
+              <input id="username" type="email" autocomplete="email" placeholder=" " />
+              <label for="username">Email Address</label>
+            </div>
+
+            <!-- PASSWORD INPUT -->
+            <div class="field" style="position:relative;">
+              <input id="password" type="password" autocomplete="current-password" placeholder=" " />
+              <label for="password">Password</label>
+            </div>
+
+            <!-- PASSWORD CONFIRMATION (only shown in signup mode) -->
+            <div class="field" style="position:relative; display:none;" id="confirmPasswordField">
+              <input id="confirmPassword" type="password" autocomplete="new-password" placeholder=" " />
+              <label for="confirmPassword">Confirm Password</label>
+            </div>
+
+            <!-- ACTION BUTTONS -->
+            <div class="actions">
+              <button onclick="login()" id="loginBtn" aria-label="Login">Login</button>
+              <button onclick="signup()" id="signupBtn" aria-label="Sign Up" style="display:none; margin-left:8px;">Sign Up</button>
+            </div>
+
+            <!-- TOGGLE BETWEEN LOGIN AND SIGNUP -->
+            <div style="margin-top:14px; text-align:center; font-size:0.9em; color:#666;">
+              <span id="authToggleText">Don't have an account? <a href="javascript:toggleAuthMode()" style="color:#3498db; font-weight:600; cursor:pointer;">Sign up</a></span>
+              <span id="authToggleTextSignup" style="display:none;">Have an account? <a href="javascript:toggleAuthMode()" style="color:#3498db; font-weight:600; cursor:pointer;">Login</a></span>
+            </div>
+
+            <!-- INFO MESSAGE -->
+            <div class="meta" aria-hidden="true" style="margin-top:12px; font-size:0.85em; color:#999;">
+              ✓ Using real Firebase Authentication
+            </div>
+          </div>
+        </div>
+        <div id="dashboard" class="dashboard hidden">
+          <div class="dashboard-card">
+            <h2><span class="login-icon">&#128221;</span> Attendance Dashboard (<span id="userRole"></span>)</h2>
+            <div id="notification" class="hidden"></div>
+            <!-- Teacher: Class Record Button & List -->
+            <div id="classRecordPanel" class="hidden" style="margin-bottom:18px;">
+              <button id="createClassBtn" onclick="showClassRecordModal()">Create Class Record</button>
+              <div id="classRecordList" style="margin:14px 0 0 0;"></div>
+              <div id="classRecordInfo"></div>
+            </div>
+            <!-- Secretary: Record Key Input -->
+            <div id="secretaryKeyPanel" class="hidden" style="margin-bottom:18px;">
+              <label for="secretaryRecordKey">Enter Record Key:
+                <input type="text" id="secretaryRecordKey" style="width:180px;">
+              </label>
+              <button onclick="loadSecretaryClass()">Load Class</button>
+              <div id="secretaryKeyError" style="color:#e74c3c;font-size:0.98em;margin-top:6px;"></div>
+            </div>
+            <!-- Parent: Class Name Input -->
+            <div id="parentClassPanel" class="hidden" style="margin-bottom:18px;">
+              <label for="parentClassNameInput">Enter Class Name:
+                <input type="text" id="parentClassNameInput" style="width:180px;">
+              </label>
+              <button onclick="loadParentClass()">Load Class</button>
+              <div id="parentClassError" style="color:#e74c3c;font-size:0.98em;margin-top:6px;"></div>
+            </div>
+            <div id="recordPanel" class="dashboard-section hidden">
+              <label>Select Date:
+                <input type="date" id="attendanceDate" max="">
+              </label>
+              <button id="loadAttendanceBtn" onclick="loadAttendanceForm()">Load</button>
+              <div id="attendanceForm"></div>
+              <button id="saveAttendanceBtn" class="hidden" onclick="saveAttendance()">Save Record</button>
+              <button id="updateAttendanceBtn" class="hidden" onclick="updateAttendance()">Update Record</button>
+              <button id="deleteAttendanceBtn" class="hidden" onclick="deleteAttendance()">Delete Record</button>
+            </div>
+            <div id="monthPanel" class="dashboard-section" style="margin-top:0;">
+              <label>Select Month:
+                <input type="month" id="monthSelect">
+              </label>
+              <button onclick="viewMonthRecords()">View Records</button>
+              <div id="monthDays"></div>
+              <div id="monthRecords"></div>
+            </div>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Modal for Class Record -->
+    <div id="classRecordModalBg" class="modal-bg hidden">
+      <div class="modal" id="classRecordModal">
+        <button class="close-btn" onclick="closeClassRecordModal()">&times;</button>
+        <h3>Create Class Record</h3>
+        <label>Class Name:
+          <input type="text" id="classNameInput" maxlength="32" placeholder="e.g. Grade Level - Section Name">
+        </label>
+        <label>Students:</label>
+        <ul id="studentListEdit" class="student-list-edit"></ul>
+        <button class="add-btn" onclick="addStudentInput()">Add Student</button>
+        <button class="save-btn" onclick="saveClassRecord()">Save Class Record</button>
+        <div id="recordKeyDisplay" class="record-key-display hidden"></div>
+      </div>
+    </div>
+    <script>
+      // ============================================================
+      // TOGGLE LOGIN/SIGNUP MODE
+      // ============================================================
+      let isSignupMode = false;
+      
+      function toggleAuthMode() {
+        isSignupMode = !isSignupMode;
+        const title = document.getElementById("authTitle");
+        const loginBtn = document.getElementById("loginBtn");
+        const signupBtn = document.getElementById("signupBtn");
+        const toggleText = document.getElementById("authToggleText");
+        const toggleTextSignup = document.getElementById("authToggleTextSignup");
+        const confirmField = document.getElementById("confirmPasswordField");
+        
+        if (isSignupMode) {
+          // SWITCH TO SIGNUP MODE
+          title.textContent = "Sign Up";
+          loginBtn.style.display = "none";
+          signupBtn.style.display = "inline-block";
+          toggleText.style.display = "none";
+          toggleTextSignup.style.display = "inline";
+          confirmField.style.display = "block";
+        } else {
+          // SWITCH TO LOGIN MODE
+          title.textContent = "Login";
+          loginBtn.style.display = "inline-block";
+          signupBtn.style.display = "none";
+          toggleText.style.display = "inline";
+          toggleTextSignup.style.display = "none";
+          confirmField.style.display = "none";
+        }
+      }
+      
+      // ============================================================
+      // ATTENDANCE TRACKING VARIABLES (unchanged)
+      // ============================================================
+      let attendanceRecords = {}; // { "RECORD_KEY": { "YYYY-MM": { "YYYY-MM-DD": { student: status, ... } } } }
+      let classRecords = {}; // { recordKey: { name: string, students: [string] } }
+      let currentUser = {};
+      let currentRole = "";
+      let currentEditDate = "";
+      let currentClassKey = "";
+      let currentStudents = [];
+
+      // --- Class Record Modal Logic ---
+      function showClassRecordModal() {
+        document.getElementById("classRecordModalBg").classList.remove("hidden");
+        document.getElementById("classNameInput").value = "";
+        document.getElementById("recordKeyDisplay").classList.add("hidden");
+        document.getElementById("studentListEdit").innerHTML = "";
+        addStudentInput();
+        addStudentInput();
+      }
+      function closeClassRecordModal() {
+        document.getElementById("classRecordModalBg").classList.add("hidden");
+      }
+      function addStudentInput(name = "") {
+        const ul = document.getElementById("studentListEdit");
+        const li = document.createElement("li");
+        li.innerHTML = `<input type="text" maxlength="24" placeholder="Student Name" value="${name.replace(/"/g,'&quot;')}">
+          <button onclick="this.parentElement.remove()">Delete</button>`;
+        ul.appendChild(li);
+      }
+      function saveClassRecord() {
+        const name = document.getElementById("classNameInput").value.trim();
+        const ul = document.getElementById("studentListEdit");
+        const studentInputs = ul.querySelectorAll("input[type='text']");
+        let students = [];
+        studentInputs.forEach(input => {
+          const val = input.value.trim();
+          if (val) students.push(val);
+        });
+        if (!name) {
+          alert("Please enter a class name.");
+          return;
+        }
+        if (students.length < 1) {
+          alert("Please add at least one student.");
+          return;
+        }
+        // Generate a record key
+        const recordKey = "CR-" + Math.random().toString(36).substr(2, 8).toUpperCase();
+        classRecords[recordKey] = { name, students };
+        attendanceRecords[recordKey] = {}; // Initialize attendance for this class
+        // If teacher is creating, switch to this class after save
+        if (currentRole === "teacher") {
+          switchClassRecord(recordKey);
+        }
+        updateClassRecordList();
+        document.getElementById("recordKeyDisplay").textContent = "Record Key: " + recordKey;
+        document.getElementById("recordKeyDisplay").classList.remove("hidden");
+        closeClassRecordModal();
+      }
+
+      // --- Teacher: Class Record List & Switch ---
+      function updateClassRecordList() {
+        if (currentRole !== "teacher") return;
+        const listDiv = document.getElementById("classRecordList");
+        const keys = Object.keys(classRecords);
+        if (keys.length === 0) {
+          listDiv.innerHTML = "<div style='color:#888;'>No class records yet.</div>";
+          document.getElementById("classRecordInfo").innerHTML = "";
+          document.getElementById("recordPanel").classList.add("hidden");
+          document.getElementById("monthPanel").classList.add("hidden");
+          return;
+        }
+        listDiv.innerHTML = keys.map(key => {
+          const active = key === currentClassKey ? "style='background:#3498db;color:#fff;'" : "";
+          return `<button ${active} onclick="switchClassRecord('${key}')" style="margin:0 6px 6px 0;padding:7px 18px;border-radius:8px;border:none;cursor:pointer;font-weight:500;">${classRecords[key].name}</button>`;
+        }).join("");
+      }
+      function switchClassRecord(key) {
+        currentClassKey = key;
+        currentStudents = classRecords[key].students;
+        document.getElementById("classRecordInfo").innerHTML =
+          `<div class="class-info-box">
+            <div class="class-info-row"><strong>Class:</strong> <span>${classRecords[key].name}</span></div>
+            <div class="class-info-row"><strong>Record Key:</strong> <span>${key}</span></div>
+            <div class="class-info-row"><strong>Students:</strong> <span>${currentStudents.length}</span></div>
+          </div>`;
+        document.getElementById("recordPanel").classList.remove("hidden");
+        document.getElementById("monthPanel").classList.remove("hidden");
+        loadAttendanceForm();
+        updateClassRecordList();
+      }
+
+      // --- Secretary Record Key Logic ---
+      function loadSecretaryClass() {
+        const key = document.getElementById("secretaryRecordKey").value.trim();
+        if (!key || !classRecords[key]) {
+          document.getElementById("secretaryKeyError").textContent = "Invalid or missing record key.";
+          document.getElementById("recordPanel").classList.add("hidden");
+          document.getElementById("monthPanel").classList.add("hidden");
+          return;
+        }
+        currentClassKey = key;
+        currentStudents = classRecords[key].students;
+        document.getElementById("secretaryKeyError").textContent = "";
+        document.getElementById("recordPanel").classList.remove("hidden");
+        document.getElementById("monthPanel").classList.remove("hidden");
+        document.getElementById("classRecordInfo").innerHTML =
+          `<div class="class-info-box">
+            <div class="class-info-row"><strong>Class:</strong> <span>${classRecords[key].name}</span></div>
+            <div class="class-info-row"><strong>Record Key:</strong> <span>${key}</span></div>
+            <div class="class-info-row"><strong>Students:</strong> <span>${currentStudents.length}</span></div>
+          </div>`;
+        document.getElementById("classRecordPanel").classList.remove("hidden");
+      }
+
+      // --- Parent Class Logic ---
+      function loadParentClass() {
+        const className = document.getElementById("parentClassNameInput").value.trim().toLowerCase();
+        let foundKey = "";
+        Object.keys(classRecords).forEach(key => {
+          if (classRecords[key].name.trim().toLowerCase() === className) foundKey = key;
+        });
+        if (!foundKey) {
+          document.getElementById("parentClassError").textContent = "Class not found.";
+          document.getElementById("recordPanel").classList.add("hidden");
+          document.getElementById("monthPanel").classList.add("hidden");
+          document.getElementById("classRecordInfo").innerHTML = "";
+          return;
+        }
+        currentClassKey = foundKey;
+        currentStudents = classRecords[foundKey].students;
+        document.getElementById("parentClassError").textContent = "";
+        document.getElementById("recordPanel").classList.add("hidden"); // Hide attendance form for parent
+        document.getElementById("monthPanel").classList.remove("hidden");
+        document.getElementById("classRecordInfo").innerHTML =
+          `<div class="class-info-box">
+            <div class="class-info-row"><strong>Class:</strong> <span>${classRecords[foundKey].name}</span></div>
+            <div class="class-info-row"><strong>Record Key:</strong> <span>${foundKey}</span></div>
+            <div class="class-info-row"><strong>Students:</strong> <span>${currentStudents.length}</span></div>
+          </div>`;
+        document.getElementById("classRecordPanel").classList.remove("hidden");
+      }
+
+      // --- Logout/Role Panel (UPDATED for Firebase) ---
+      function logoutOld() {
+        // This is the OLD logout - replaced by Firebase logout in firebase-auth.js
+        currentUser = {};
+        currentRole = "";
+        currentClassKey = "";
+        currentStudents = [];
+        document.querySelector('.dashboard-card').classList.remove('animated');
+        document.querySelectorAll('.dashboard-section').forEach(el => el.classList.remove('animated'));
+        setTimeout(() => {
+          document.getElementById("dashboard").classList.add("hidden");
+          document.getElementById("login").classList.remove("hidden");
+          document.querySelector('.login-card').classList.add('animated');
+        }, 400);
+        clearAttendanceUI();
+        document.getElementById("classRecordPanel").classList.add("hidden");
+        document.getElementById("secretaryKeyPanel").classList.add("hidden");
+        document.getElementById("classRecordInfo").innerHTML = "";
+        document.getElementById("classRecordList").innerHTML = "";
+      }
+
+      function loadRolePanel(role) {
+        document.getElementById("classRecordPanel").classList.add("hidden");
+        document.getElementById("secretaryKeyPanel").classList.add("hidden");
+        document.getElementById("parentClassPanel").classList.add("hidden");
+        document.getElementById("classRecordInfo").innerHTML = "";
+        document.getElementById("recordPanel").classList.add("hidden");
+        document.getElementById("monthPanel").classList.add("hidden");
+        document.getElementById("classRecordList").innerHTML = "";
+        if (role === "teacher") {
+          document.getElementById("classRecordPanel").classList.remove("hidden");
+          updateClassRecordList();
+        } else if (role === "secretary") {
+          document.getElementById("secretaryKeyPanel").classList.remove("hidden");
+        } else if (role === "parent") {
+          document.getElementById("parentClassPanel").classList.remove("hidden");
+          document.getElementById("recordPanel").classList.add("hidden"); // Hide attendance form for parent
+        } else {
+          document.getElementById("classRecordPanel").classList.add("hidden");
+          document.getElementById("secretaryKeyPanel").classList.add("hidden");
+          document.getElementById("parentClassPanel").classList.add("hidden");
+          document.getElementById("recordPanel").classList.add("hidden");
+          document.getElementById("monthPanel").classList.remove("hidden");
+        }
+        document.getElementById("attendanceForm").innerHTML = "";
+        document.getElementById("saveAttendanceBtn").classList.add("hidden");
+        document.getElementById("updateAttendanceBtn").classList.add("hidden");
+        document.getElementById("deleteAttendanceBtn").classList.add("hidden");
+        document.getElementById("monthRecords").innerHTML = "";
+        setTimeout(() => {
+          document.querySelectorAll('.dashboard-section').forEach(el => el.classList.add('animated'));
+        }, 200);
+      }
+
+      function clearAttendanceUI() {
+        document.getElementById("attendanceForm").innerHTML = "";
+        document.getElementById("saveAttendanceBtn").classList.add("hidden");
+        document.getElementById("updateAttendanceBtn").classList.add("hidden");
+        document.getElementById("deleteAttendanceBtn").classList.add("hidden");
+        document.getElementById("monthRecords").innerHTML = "";
+      }
+
+      // --- Attendance Logic ---
+      function loadAttendanceForm() {
+        if (!currentClassKey || !currentStudents.length) {
+          document.getElementById("attendanceForm").innerHTML = "<div style='color:#e74c3c;'>No class record loaded.</div>";
+          document.getElementById("saveAttendanceBtn").classList.add("hidden");
+          document.getElementById("updateAttendanceBtn").classList.add("hidden");
+          document.getElementById("deleteAttendanceBtn").classList.add("hidden");
+          return;
+        }
+        const date = document.getElementById("attendanceDate").value;
+        if (!date) return;
+        currentEditDate = date;
+        const month = date.slice(0, 7);
+        if (!attendanceRecords[currentClassKey][month]) attendanceRecords[currentClassKey][month] = {};
+        const record = attendanceRecords[currentClassKey][month][date];
+        let html = `<div class="attendance-container"><div class="record-date-header">Attendance for ${date}</div>`;
+        html += `<table class="attendance-form-table"><tr><th>Student</th><th>Present</th><th>Absent</th>`;
+        if (currentRole === "teacher") html += `<th>Excused</th>`;
+        html += `</tr>`;
+        currentStudents.forEach(name => {
+          let status = record ? record[name] : "";
+          html += `<tr${(currentRole === "secretary" && record) ? ' class="disabled-row"' : ''}>`;
+          html += `<td>${name}</td>`;
+          html += `<td><input type="radio" name="status_${name}" value="present"${status === "present" ? " checked" : ""}${(currentRole === "secretary" && record) ? " disabled" : ""}></td>`;
+          html += `<td><input type="radio" name="status_${name}" value="absent"${status === "absent" ? " checked" : ""}${(currentRole === "secretary" && record) ? " disabled" : ""}></td>`;
+          if (currentRole === "teacher") {
+            html += `<td><input type="radio" name="status_${name}" value="excused"${status === "excused" ? " checked" : ""}></td>`;
+          }
+          html += `</tr>`;
+        });
+        html += `</table></div>`;
+        document.getElementById("attendanceForm").innerHTML = html;
+        setTimeout(() => {
+          const table = document.querySelector('#attendanceForm .attendance-form-table');
+          if (table) table.classList.add('animated');
+        }, 50);
+        if (currentRole === "secretary") {
+          document.getElementById("updateAttendanceBtn").classList.add("hidden");
+          document.getElementById("deleteAttendanceBtn").classList.add("hidden");
+          if (record) {
+            document.getElementById("saveAttendanceBtn").classList.add("hidden");
+          } else {
+            document.getElementById("saveAttendanceBtn").classList.remove("hidden");
+          }
+        } else if (currentRole === "teacher") {
+          if (record) {
+            document.getElementById("updateAttendanceBtn").classList.remove("hidden");
+            document.getElementById("deleteAttendanceBtn").classList.remove("hidden");
+            document.getElementById("saveAttendanceBtn").classList.add("hidden");
+          } else {
+            document.getElementById("saveAttendanceBtn").classList.remove("hidden");
+            document.getElementById("updateAttendanceBtn").classList.add("hidden");
+            document.getElementById("deleteAttendanceBtn").classList.add("hidden");
+          }
+        }
+      }
+
+      function saveAttendance() {
+        if (!currentClassKey || !currentStudents.length) return;
+        const date = currentEditDate;
+        const month = date.slice(0, 7);
+        if (!attendanceRecords[currentClassKey][month]) attendanceRecords[currentClassKey][month] = {};
+        if (attendanceRecords[currentClassKey][month][date]) {
+          alert("Record already exists for this date.");
+          return;
+        }
+        const record = {};
+        let allMarked = true;
+        currentStudents.forEach(name => {
+          const radios = document.getElementsByName("status_" + name);
+          let marked = false;
+          for (let radio of radios) {
+            if (radio.checked) {
+              record[name] = radio.value;
+              marked = true;
+              break;
+            }
+          }
+          if (!marked) allMarked = false;
+        });
+        if (!allMarked) {
+          alert("Please mark attendance for all students.");
+          return;
+        }
+        attendanceRecords[currentClassKey][month][date] = record;
+        alert("Attendance saved for " + date + "!");
+        loadAttendanceForm();
+      }
+
+      function updateAttendance() {
+        if (currentRole !== "teacher" || !currentClassKey || !currentStudents.length) return;
+        const date = currentEditDate;
+        const month = date.slice(0, 7);
+        if (!attendanceRecords[currentClassKey][month] || !attendanceRecords[currentClassKey][month][date]) {
+          alert("No record exists for this date.");
+          return;
+        }
+        const record = {};
+        let allMarked = true;
+        currentStudents.forEach(name => {
+          const radios = document.getElementsByName("status_" + name);
+          let marked = false;
+          for (let radio of radios) {
+            if (radio.checked) {
+              record[name] = radio.value;
+              marked = true;
+              break;
+            }
+          }
+          if (!marked) allMarked = false;
+        });
+        if (!allMarked) {
+          alert("Please mark attendance for all students.");
+          return;
+        }
+        attendanceRecords[currentClassKey][month][date] = record;
+        alert("Attendance updated for " + date + "!");
+        loadAttendanceForm();
+      }
+
+      function deleteAttendance() {
+        if (currentRole !== "teacher" || !currentClassKey || !currentStudents.length) return;
+        const date = currentEditDate;
+        const month = date.slice(0, 7);
+        if (attendanceRecords[currentClassKey][month] && attendanceRecords[currentClassKey][month][date]) {
+          if (confirm("Are you sure you want to delete the record for " + date + "?")) {
+            delete attendanceRecords[currentClassKey][month][date];
+            alert("Record deleted.");
+            document.getElementById("attendanceForm").innerHTML = "";
+            document.getElementById("updateAttendanceBtn").classList.add("hidden");
+            document.getElementById("deleteAttendanceBtn").classList.add("hidden");
+          }
+        }
+      }
+
+      function viewMonthRecords() {
+        if (!currentClassKey || !currentStudents.length) {
+          document.getElementById("monthDays").innerHTML = "<p>No class record loaded.</p>";
+          document.getElementById("monthRecords").innerHTML = "";
+          return;
+        }
+        const month = document.getElementById("monthSelect").value;
+        const role = currentRole;
+        if (!month) return;
+        const daysDiv = document.getElementById("monthDays");
+        daysDiv.innerHTML = "";
+        document.getElementById("monthRecords").innerHTML = "";
+        if (!attendanceRecords[currentClassKey][month] || Object.keys(attendanceRecords[currentClassKey][month]).length === 0) {
+          daysDiv.innerHTML = "<p>No records for this month.</p>";
+          return;
+        }
+        const dates = Object.keys(attendanceRecords[currentClassKey][month]).sort();
+        daysDiv.innerHTML = `<div style="margin:18px 0 24px 0;display:flex;flex-wrap:wrap;gap:12px;">` +
+          dates.map(date =>
+            `<button class="date-capsule" onclick="showDayRecord('${month}','${date}')">${date}</button>`
+          ).join("") +
+          `</div>`;
+      }
+
+      function showDayRecord(month, date) {
+        if (!currentClassKey || !currentStudents.length) return;
+        const role = currentRole;
+        const record = attendanceRecords[currentClassKey][month][date];
+        let html = `<div class="month-records-container"><h3>Attendance for ${date}</h3>`;
+        html += `<table class="attendance-form-table animated"><tr><th>Student</th><th>Status</th></tr>`;
+        currentStudents.forEach(name => {
+          const status = record[name] || "";
+          let statusLabel = "";
+          if (status === "present") statusLabel = `<span class="present-label">Present</span>`;
+          else if (status === "absent") statusLabel = `<span class="absent-label">Absent</span>`;
+          else if (status === "excused") statusLabel = `<span class="excused-label">Excused</span>`;
+          else statusLabel = "-";
+          html += `<tr><td>${name}</td><td>${statusLabel}</td></tr>`;
+        });
+        html += `</table>`;
+        // Only allow view/edit for teacher
+        if (role === "teacher") {
+          html += `<div style="margin-top:16px;"><button onclick="viewRecord('${date}')">View/Edit This Record</button></div>`;
+        }
+        html += `</div>`;
+        document.getElementById("monthRecords").innerHTML = html;
+      }
+
+      function viewRecord(date) {
+        document.getElementById("attendanceDate").value = date;
+        loadAttendanceForm();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      // On page load, set default month to current
+      window.addEventListener('DOMContentLoaded', () => {
+        // Animate login card on load
+        setTimeout(() => {
+          document.querySelector('.login-card').classList.add('animated');
+        }, 100);
+        const now = new Date();
+        document.getElementById("monthSelect").value = now.toISOString().slice(0,7);
+      });
+    </script>
+
+    <!-- === MERGE: non-destructive enhancements script === -->
+    <script>
+      (function(){
+        // 2) page enter/exit and internal link interception (non-blocking)
+        function isInternalLink(a){
+          try{
+            if (!a || !a.href) return false;
+            if (a.target && a.target !== '') return false;
+            const url = new URL(a.href, location.href);
+            return url.origin === location.origin;
+          }catch(e){ return false; }
+        }
+        function interceptInternalLinks(){
+          document.querySelectorAll('a[href]').forEach(a=>{
+            if(!isInternalLink(a)) return;
+            a.addEventListener('click', function(e){
+              const href = a.href;
+              if (href === location.href || href.indexOf('#') !== -1) return;
+              e.preventDefault();
+              document.body.classList.add('page-exit');
+              setTimeout(()=> location.href = href, 320);
+            });
+          });
+        }
+
+        // 3) ripple effect for existing login button(s) (non-destructive)
+        function addRipple(button){
+          if(!button) return;
+          button.style.position = button.style.position || 'relative';
+          button.addEventListener('pointerdown', function(e){
+            const rect = button.getBoundingClientRect();
+            const ripple = document.createElement('span');
+            ripple.className = 'ripple';
+            const size = Math.max(rect.width, rect.height) * 1.4;
+            ripple.style.width = ripple.style.height = size + 'px';
+            ripple.style.left = (e.clientX - rect.left - size/2) + 'px';
+            ripple.style.top = (e.clientY - rect.top - size/2) + 'px';
+            button.appendChild(ripple);
+            requestAnimationFrame(()=> {
+              ripple.style.transform = 'scale(1)';
+              ripple.style.opacity = '0';
+            });
+            setTimeout(()=> ripple.remove(), 600);
+          });
+        }
+
+        document.addEventListener('DOMContentLoaded', function(){
+          // page enter animation
+          document.body.classList.add('page-enter');
+          setTimeout(()=> document.body.classList.remove('page-enter'), 520);
+
+          interceptInternalLinks();
+
+          // add ripple to your existing login button(s) (keeps onclick handlers)
+          const loginButtons = Array.from(document.querySelectorAll('button')).filter(b => b.onclick || b.getAttribute('onclick') === 'login()' || b.textContent.trim().toLowerCase().includes('login'));
+          loginButtons.forEach(addRipple);
+
+          // small enhancement: press Enter in password triggers existing login() if present
+          const pw = document.getElementById('password'), un = document.getElementById('username');
+          try{ if(pw) pw.addEventListener('keydown', function(e){ if(e.key === 'Enter' && typeof login === 'function') login(); }); }catch(e){}
+          try{ if(un) un.addEventListener('keydown', function(e){ if(e.key === 'Enter' && typeof login === 'function') login(); }); }catch(e){}
+        });
+      })();
+    </script>
+    <script>
+    (function(){
+      function updateFieldState(el){
+        if(!el) return;
+        if(el.value && el.value.trim() !== "") el.classList.add('not-empty');
+        else el.classList.remove('not-empty');
+      }
+      document.addEventListener('DOMContentLoaded', function(){
+        // wire inputs/select for floating label
+        document.querySelectorAll('.field input, .field select').forEach(el=>{
+          updateFieldState(el);
+          el.addEventListener('input', ()=> updateFieldState(el));
+          el.addEventListener('blur', ()=> updateFieldState(el));
+        });
+
+        // ensure Enter triggers existing login()
+        const pw = document.getElementById('password'), un = document.getElementById('username');
+        try{ if(pw) pw.addEventListener('keydown', function(e){ if(e.key === 'Enter' && typeof login === 'function') login(); }); }catch(e){}
+        try{ if(un) un.addEventListener('keydown', function(e){ if(e.key === 'Enter' && typeof login === 'function') login(); }); }catch(e){}
+      });
+    })();
+    </script>
+
+  <!-- FINAL VISUAL OVERRIDES: make login card perfectly centered, symmetrical and not overlapping the hero -->
+  <style>
+    /* Strong final overrides placed after existing styles (visual only) */
+    .header-hero {
+      margin-bottom: 22px !important;
+      padding-bottom: 28px !important;
+      min-height: 320px !important;
+      box-sizing: border-box;
+      position: relative;
+      z-index: 1;
+    }
+
+    .attendance-section {
+      display: flex !important;
+      justify-content: center !important;
+      align-items: flex-start !important;
+      padding: 0 12px 34px 12px !important;
+      margin: 0 auto !important;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .login {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    /* Final login-card layout */
+    .login-card {
+      width: 420px;
+      max-width: 92%;
+      box-sizing: border-box;
+      margin: 12px auto 0 auto; /* sits below the hero cleanly */
+      padding: 28px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #ffffff, #fbfdff);
+      color: #203041;
+      box-shadow: 0 22px 60px rgba(8,16,30,0.12);
+      border: 1px solid rgba(16,24,40,0.04);
+      position: relative;
+      z-index: 3;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+
+    /* Inner spacing / symmetry */
+    .login-card h2 { margin: 0 0 14px 0; text-align: left; font-weight: 700; color: #1f2b36; }
+    .login-card .field { margin: 10px 0; }
+    .field input, .field select {
+      padding: 12px 44px 12px 12px !important;
+      border-radius: 8px !important;
+      border: 1px solid #e6eef6 !important;
+      background: #fff !important;
+      box-shadow: none !important;
+    }
+    .actions { margin-top: 16px; display:block; }
+
+    /* Ensure no overflow from absolutely positioned children */
+    .login-card * { max-width: 100%; }
+
+    /* Small screens */
+    @media (max-width: 520px) {
+      .header-hero { min-height: 180px; padding-bottom: 18px; }
+      .login-card { width: 92%; padding: 18px; margin-top: 10px; border-radius: 10px; }
+      .login-card h2 { font-size: 1.05rem; }
+    }
+  </style>
+  <script type="module">
+  // ✅ FIREBASE v9+ (MODULAR SDK) - CORRECT SYNTAX
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+  import { 
+    getAuth,
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    signOut,
+    onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+  import { getFirestore } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCXikqtp-iZt4asvm7mvn2JojTXDFI2nwk",
+    authDomain: "attendancetracker-bd080.firebaseapp.com",
+    projectId: "attendancetracker-bd080",
+    storageBucket: "attendancetracker-bd080.firebasestorage.app",
+    messagingSenderId: "781716887565",
+    appId: "1:781716887565:web:2867432387f22185595d44",
+    measurementId: "G-HTF7TJZWGF"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  
+  // ✅ MAKE FUNCTIONS GLOBAL (so firebase-auth.js can use them)
+  window.auth = auth;
+  window.createUserWithEmailAndPassword = createUserWithEmailAndPassword;
+  window.signInWithEmailAndPassword = signInWithEmailAndPassword;
+  window.signOut = signOut;
+  window.onAuthStateChanged = onAuthStateChanged;
+  
+  console.log("✓ Firebase v9+ initialized correctly");
+</script>
+
+<!-- Load the new Firebase authentication helper -->
+<script src="firebase-auth.js"></script>
+
+<!-- Load the old attendance tracking script (can be removed if migrated to firebase-auth.js) -->
+<script src="script.js"></script>

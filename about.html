@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>About Us - Attendance Tracker</title>
+  <style>
+    :root{
+      --bg-1: #2c3e50;
+      --bg-2: #2980b9;
+      --accent: #3498db;
+      --muted-dark: #2c3e50;
+      --glass: rgba(255,255,255,0.06);
+      --card-border: rgba(16,24,40,0.06);
+    }
+    html,body{height:100%;margin:0;font-family: "Segoe UI", Roboto, system-ui, -apple-system, "Helvetica Neue", Arial;}
+    body{
+      background: linear-gradient(135deg,var(--bg-1) 0%, var(--bg-2) 100%);
+      color: #eef6ff;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    /* Top navbar */
+    .navbar{
+      max-width: 1100px;
+      margin: 18px auto;
+      padding: 10px 18px;
+      display:block;
+      position: relative; /* allow absolutely positioned links */
+      background: linear-gradient(90deg, rgba(44,62,80,0.92), rgba(52,152,219,0.85));
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(8,16,30,0.35);
+      border: 1px solid rgba(255,255,255,0.02);
+      top: 14px;
+      z-index: 30;
+    }
+    /* nav links pinned to top-right of the navbar for consistent top-right placement */
+    .nav-links{ position:absolute; right:18px; top:10px; display:flex; gap:14px; align-items:center; }
+    .nav-links a{ color:rgba(255,255,255,0.92); text-decoration:none; padding:8px 12px; border-radius:8px; transition:all .18s; font-weight:600; display:inline-block;}
+    .nav-links a.active, .nav-links a:hover{ background:rgba(255,255,255,0.04); color:#fff; transform:translateY(-2px) }
+
+    /* Hero / header image */
+    .header-hero{
+      max-width:1100px;
+      margin: 18px auto 0;
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+      min-height: 220px;
+      background: url('header-bg.jpg') center/cover no-repeat, linear-gradient(135deg,var(--bg-1),var(--bg-2));
+      box-shadow: 0 12px 40px rgba(8,16,30,0.36);
+      border: 1px solid rgba(255,255,255,0.02);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 22px;
+    }
+    .header-hero::after{
+      content:"";
+      position:absolute;inset:0;background:linear-gradient(180deg, rgba(18,29,46,0.36), rgba(18,29,46,0.46));
+    }
+    .header-content{ position: relative; z-index: 2; padding: 18px 24px; text-align: center; color: #fff; max-width: 960px; }
+    .header-title{ font-size: 1.9rem; margin: 0 0 6px; font-weight: 800; }
+    .header-sub{ margin: 0; color: rgba(234,240,250,0.9); font-size: 1.02rem; max-width: 840px; margin-left: auto; margin-right: auto; }
+
+    /* Main card (glass) */
+    .main-container{
+      max-width: 1100px;
+      margin: 24px auto 60px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 18px 50px rgba(8,16,30,0.36);
+      border: 1px solid rgba(255,255,255,0.03);
+      position: relative;
+      z-index: 3;
+      overflow: visible;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Team section container */
+    .team-section-container {
+      background: linear-gradient(180deg, #f5f7fa 0%, #eef2f7 100%);
+      border-radius: 16px;
+      padding: 40px 20px;
+      margin: 30px 16px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Team header box */
+    .team-header-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      width: 100%;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 28px 24px;
+      margin-bottom: 30px;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .team-header-box h2 {
+      background: linear-gradient(135deg, #2c3e50, #3498db);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      justify-items: center;
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      box-sizing: border-box;
+      padding: 0;
+    }
+    
+    @media (max-width: 900px) {
+      .team-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    
+    @media (max-width: 600px) {
+      .team-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* White member cards */
+    .team-member{
+      background: #ffffff;
+      color: var(--muted-dark);
+      width: 240px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      border: 1px solid #f0f0f0;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      position: relative;
+      min-height: auto;
+      box-sizing: border-box;
+    }
+    .team-member:hover{
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px rgba(0,0,0,0.12);
+      border-color: #e5e7eb;
+    }
+    .member-photo{
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #f0f0f0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      background: #f9f9f9;
+      cursor: pointer;
+      display: block;
+      flex-shrink: 0;
+      transition: all 0.3s ease;
+    }
+    .team-member:hover .member-photo {
+      border-color: #3498db;
+      box-shadow: 0 4px 16px rgba(52, 152, 219, 0.2);
+      transform: scale(1.05);
+    }
+    .member-name{ 
+      font-weight: 700; 
+      font-size: 1rem; 
+      margin-top: 4px; 
+      text-align: center;
+      color: #1f2937;
+      transition: color 0.3s ease;
+    }
+    .team-member:hover .member-name {
+      color: #3498db;
+    }
+    .member-role{ 
+      color: #9ca3af; 
+      font-weight: 500; 
+      font-size: 0.8rem; 
+      text-align: center;
+      transition: color 0.3s ease;
+      text-transform: capitalize;
+    }
+    .team-member:hover .member-role {
+      color: #6b7280;
+    }
+
+    /* White member cards */
+    .team-member{
+      background: #ffffff;
+      color: var(--muted-dark);
+      width: 240px;
+      flex-shrink: 0;
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid #e5e7eb;
+      transition: box-shadow 0.2s ease;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      position: relative;
+      min-height: auto;
+      box-sizing: border-box;
+    }
+    .team-member:hover{
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    }
+    .member-photo{
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: none;
+      box-shadow: none;
+      background: #f2f2f2;
+      cursor: pointer;
+      display: block;
+      flex-shrink: 0;
+    }
+    .member-name{ 
+      font-weight: 600; 
+      font-size: 0.95rem; 
+      margin-top: 0; 
+      text-align: center; 
+    }
+    .member-role{ 
+      color: #9ca3af; 
+      font-weight: 500; 
+      font-size: 0.85rem; 
+      text-align: center; 
+    }
+
+    .nav-logo { display:flex; align-items:center; gap:10px; font-weight:700; color:#fff; font-size:1.15rem; text-decoration:none; }
+    .nav-logo .logo-img { width:36px; height:36px; border-radius:8px; object-fit:cover; display:inline-block; margin-right:4px; }
+    .logo-icon { display:none }
+
+    /* Why / purpose box — white */
+    .why{
+      margin-top:8px;
+      background:#ffffff;
+      color:var(--muted-dark);
+      border-radius:12px;
+      padding:18px;
+      border:1px solid var(--card-border);
+      box-shadow:0 6px 18px rgba(16,24,40,0.06);
+      max-width:920px;margin-left:auto;margin-right:auto;
+    }
+    .why h3{margin:0 0 8px;font-size:1.15rem}
+    .why p{margin:0;color:#444;line-height:1.6}
+
+    /* responsive tweaks */
+    @media (max-width:900px){
+      .header-title{ font-size: 1.6rem; }
+      .team-grid{ grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 18px; }
+      .team-member{ max-width: 100%; }
+    }
+    
+    @media (max-width:640px){
+      .main-container{ padding: 20px; }
+      .header-title{ font-size: 1.4rem; }
+      .team-grid{ grid-template-columns: 1fr; }
+    }
+    
+    footer {
+      width: 100%;
+      text-align: center;
+      padding: 20px;
+      color: rgba(255,255,255,0.7);
+      font-size: 0.95em;
+    }
+    
+    @media (max-width:768px){
+      .header-sub{ font-size: 1rem; padding: 0 10px; }
+      .main-container{ padding: 18px; margin: 12px 12px 40px; }
+      .team-member{ max-width: 92%; min-height: auto; }
+      .member-photo{ width: 100px; height: 100px; }
+    }
+    
+    @media (max-width:480px){
+      .nav-links{ display: none; }
+      .header-hero{ min-height: 150px; padding: 18px; }
+      .member-photo{ width: 96px; height: 96px; }
+      .nav-links{ gap:8px; }
+      .brand-text{ display:none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar" role="banner">
+    <a href="home.html" class="nav-logo" aria-label="Home">
+      <img src="logo.jpg" alt="Attendance Tracker Logo" class="logo-img">
+      <div class="logo-icon">AT</div>
+      <span class="brand-text">Attendance</span>
+    </a>
+    <nav class="nav-links" role="navigation">
+      <a href="home.html" class="nav-item">Home</a>
+      <a href="index.html" class="nav-item">Login</a>
+      <a href="about.html" class="nav-item active">About</a>
+    </nav>
+  </header>
+
+  <section class="header-hero" aria-hidden="false">
+    <div class="header-content">
+      <div class="header-title">Meet the Team</div>
+      <div class="header-sub">Focused on building a simple, reliable attendance experience — thoughtful design, privacy-first, and easy to use.</div>
+    </div>
+  </section>
+
+  <main class="main-container" role="main">
+    <div class="team-header-box">
+      <div style="flex:1;min-width:240px;text-align:center">
+        <h2 style="margin:0 0 8px 0;color:#1f2937;font-size:1.5rem;font-weight:700">Our Team</h2>
+        <p style="margin:0;color:#6b7280;font-size:0.95rem;line-height:1.5">Small, dedicated group — delivering a polished attendance tool for schools and organizations.</p>
+      </div>
+      <div style="text-align:center;min-width:220px">
+        <span style="background:linear-gradient(135deg,#3498db,#2980b9);padding:10px 16px;border-radius:10px;color:#fff;font-weight:600;border:1px solid rgba(52,152,219,0.3)">Collaboration • Care • Speed</span>
+      </div>
+    </div>
+
+    <div class="team-section-container">
+      <section class="team-grid" aria-label="Team members">
+      <article class="team-member" data-id="john-cedrick">
+        <img class="member-photo" src="John Cedrick Salvador.jpg" alt="John Cedrick Salvador" data-default="John Cedrick Salvador.jpg">
+        <div class="member-name">John Cedrick Salvador</div>
+        <div class="member-role">Leader</div>
+      </article>
+
+      <article class="team-member" data-id="charls">
+        <img class="member-photo" src="Charls.jpg" alt="Charls Sacata" data-default="Charls.jpg">
+        <div class="member-name">Charls Sacata</div>
+        <div class="member-role">Web Developer</div>
+      </article>
+
+      <article class="team-member" data-id="john-narag">
+        <img class="member-photo" src="John Narag.jpg" alt="John Narag" data-default="John Narag.jpg">
+        <div class="member-name">John Narag</div>
+        <div class="member-role">Member</div>
+      </article>
+
+      <article class="team-member" data-id="angelica">
+        <img class="member-photo" src="Angelica Rodriguez.jpg" alt="Angelica Rodriguez" data-default="Angelica Rodriguez.jpg">
+        <div class="member-name">Angelica Rodriguez</div>
+        <div class="member-role">Member</div>
+      </article>
+
+      <article class="team-member" data-id="prince">
+        <img class="member-photo" src="Prince Ulang.jpg" alt="Prince Ulang" data-default="Prince Ulang.jpg">
+        <div class="member-name">Prince Ulang</div>
+        <div class="member-role">Member</div>
+      </article>
+
+      <article class="team-member" data-id="jared">
+        <img class="member-photo" src="Jared Penares.jpg" alt="Jared Peñares" data-default="Jared Penares.jpg">
+        <div class="member-name">Jared Peñares</div>
+        <div class="member-role">Member</div>
+      </article>
+
+      <article class="team-member" data-id="bruce">
+        <img class="member-photo" src="Bruce Tuando.jpg" alt="Bruce Tuando" data-default="Bruce Tuando.jpg">
+        <div class="member-name">Bruce Tuando</div>
+        <div class="member-role">Member</div>
+      </article>
+
+      <article class="team-member" data-id="maynard">
+        <img class="member-photo" src="Maynard Santos.jpg" alt="Maynard Santos" data-default="Maynard Santos.jpg">
+        <div class="member-name">Maynard Santos</div>
+        <div class="member-role">Member</div>
+      </article>
+
+      <article class="team-member" data-id="james">
+        <img class="member-photo" src="James Paras.jpg" alt="James Paras" data-default="James Paras.jpg">
+        <div class="member-name">James Paras</div>
+        <div class="member-role">Member</div>
+      </article>
+
+      <article class="team-member" data-id="dave">
+        <img class="member-photo" src="Dave Perdon.jpg" alt="Dave Perdon" data-default="Dave Perdon.jpg">
+        <div class="member-name">Dave Perdon</div>
+        <div class="member-role">Member</div>
+      </article>
+
+      <article class="team-member" data-id="khayle">
+        <img class="member-photo" src="Khayle Lozada.jpg" alt="Khayle Lozada" data-default="Khayle Lozada.jpg">
+        <div class="member-name">Khayle Lozada</div>
+        <div class="member-role">Member</div>
+      </article>
+    </section>
+    </div>
+
+    <!-- Hidden file input used for in-browser photo swapping -->
+    <input id="photoInput" type="file" accept="image/*" style="display:none" />
+
+    <script>
+      // Allow clicking any member photo to swap it (client-side only)
+      (function(){
+        const input = document.getElementById('photoInput');
+        let currentImg = null;
+        document.querySelectorAll('.member-photo').forEach(img=>{
+          img.addEventListener('click', ()=> {
+            currentImg = img;
+            input.value = null;
+            input.click();
+          });
+        });
+        input.addEventListener('change', (e)=>{
+          const f = e.target.files && e.target.files[0];
+          if (!f || !currentImg) return;
+          const reader = new FileReader();
+          reader.onload = function(evt){
+            currentImg.src = evt.target.result;
+          };
+          reader.readAsDataURL(f);
+        });
+      })();
+    </script>
+
+    <section class="why" aria-labelledby="why-title">
+      <h3 id="why-title">Why we created this web</h3>
+      <p>
+        To make attendance tracking simpler, faster, and more reliable. Traditional paper or manual methods are time consuming and error-prone — our goal is to provide a modern, intuitive platform that reduces administrative workload and improves record accuracy.
+      </p>
+    </section>
+  </main>
+
+  <!-- Hidden file input used for in-browser photo swapping -->
+  <input id="photoInput" type="file" accept="image/*" style="display:none" />
+
+  <script>
+    // Allow clicking any member photo to swap it (client-side only)
+    (function(){
+      const input = document.getElementById('photoInput');
+      let currentImg = null;
+      document.querySelectorAll('.member-photo').forEach(img=>{
+        img.addEventListener('click', ()=> {
+          currentImg = img;
+          input.value = null;
+          input.click();
+        });
+      });
+      input.addEventListener('change', (e)=>{
+        const f = e.target.files && e.target.files[0];
+        if (!f || !currentImg) return;
+        const reader = new FileReader();
+        reader.onload = function(evt){
+          currentImg.src = evt.target.result;
+        };
+        reader.readAsDataURL(f);
+      });
+    })();
+  </script>
+</body>
+</html>
